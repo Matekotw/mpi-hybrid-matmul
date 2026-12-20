@@ -59,11 +59,11 @@ Sprzęt: MSI Cyborg (i7-12650H, 6P + 4E rdzeni) i laptop z i5-1035G1, oba z Ubun
 
 | Komputer | Nazwa | Adres |
 |---|---|---|
-| i7-12650H | `cyborg` (rank 0, stąd uruchamiany jest `mpirun`) | <IP_CYBORG> |
-| i5-1035G1 | `laptopi5` | <IP_LAPTOPI5> |
+| i7-12650H | `cyborg` (rank 0, stąd uruchamiany jest `mpirun`) | x.x.x.1 |
+| i5-1035G1 | `laptopi5` | x.x.x.2 |
 
-`<IP_CYBORG>`, `<IP_LAPTOPI5>` i `<SIEC>` trzeba zastąpić adresami z własnej sieci – dowolna prywatna podsieć
-/24 (np. `192.168.x.0/24`), byle inna niż ta, w której jest Wi-Fi.
+Zamiast `x.x.x` trzeba wpisać początek adresu własnej prywatnej podsieci /24 (np. `192.168.50`),
+innej niż ta, w której jest Wi-Fi.
 
 ### 1. Pakiety (na obu)
 
@@ -81,8 +81,8 @@ Trzeba mu tylko raz ustawić hasło (`sudo passwd ubuntu`), żeby skopiować klu
 
 ```bash
 sudo hostnamectl set-hostname cyborg      # albo laptopi5 na drugim
-echo "<IP_CYBORG>   cyborg"   | sudo tee -a /etc/hosts
-echo "<IP_LAPTOPI5> laptopi5" | sudo tee -a /etc/hosts
+echo "x.x.x.1 cyborg"   | sudo tee -a /etc/hosts
+echo "x.x.x.2 laptopi5" | sudo tee -a /etc/hosts
 ```
 
 ### 3. Sieć przez kabel
@@ -92,9 +92,9 @@ Adres ustawiam przez `nmcli`, bo NetworkManager w Ubuntu Desktop kasuje adresy u
 
 ```bash
 # cyborg
-sudo nmcli con add type ethernet ifname enp3s0 con-name mpi ipv4.method manual ipv4.addresses <IP_CYBORG>/24
+sudo nmcli con add type ethernet ifname enp3s0 con-name mpi ipv4.method manual ipv4.addresses x.x.x.1/24
 sudo nmcli con up mpi
-# laptopi5 – to samo z adresem <IP_LAPTOPI5>/24
+# laptopi5 – to samo z adresem x.x.x.2/24
 ```
 
 Test:
@@ -129,7 +129,7 @@ więc cyborg dostaje rank 0.
 
 We wszystkich pomiarach z OpenMP potrzebne jest `--bind-to none` – bez tego OpenMPI przypina proces
 do jednego rdzenia i wszystkie wątki OpenMP tłoczą się na nim.
-`--mca btl_tcp_if_include <SIEC>/24` wymusza przesyłanie danych kablem, a nie przez Wi-Fi.
+`--mca btl_tcp_if_include x.x.x.0/24` wymusza przesyłanie danych kablem, a nie przez Wi-Fi.
 
 **1. Czy dwa komputery są szybsze niż jeden** (1 wątek, `ikj`, porównanie z szybszym laptopem):
 
@@ -137,7 +137,7 @@ do jednego rdzenia i wszystkie wątki OpenMP tłoczą się na nim.
 for n in 1000 2000 3000 5000 7000; do
   mpirun -np 1 --bind-to none -x OMP_NUM_THREADS=1 ./matrix_vec $n ikj | grep RAZEM
   mpirun -np 2 --hostfile hosts/hosts_1_1 --bind-to none -x OMP_NUM_THREADS=1 \
-    --mca btl_tcp_if_include <SIEC>/24 ./matrix_vec $n ikj 2 1 | grep RAZEM
+    --mca btl_tcp_if_include x.x.x.0/24 ./matrix_vec $n ikj 2 1 | grep RAZEM
 done
 ```
 
@@ -170,7 +170,7 @@ done
 **5. Hybryda MPI + OpenMP** – różna liczba wątków na każdym komputerze i podział pracy 3:1:
 
 ```bash
-mpirun --bind-to none --mca btl_tcp_if_include <SIEC>/24 \
+mpirun --bind-to none --mca btl_tcp_if_include x.x.x.0/24 \
   -np 1 --host cyborg   -x OMP_NUM_THREADS=10 ./matrix_vec 8000 blok 3 1 : \
   -np 1 --host laptopi5 -x OMP_NUM_THREADS=4  ./matrix_vec 8000 blok 3 1
 ```
