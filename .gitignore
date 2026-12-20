@@ -4,3 +4,4 @@ matrix_mpi
 *.o
 *.out
 .vscode/
+__pycache__/
