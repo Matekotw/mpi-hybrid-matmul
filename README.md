@@ -184,3 +184,7 @@ mpirun --bind-to none --mca btl_tcp_if_include <SIEC>/24 \
 | pyta o hasło | SSH bez hasła nie jest skonfigurowane (krok 4) |
 | `Illegal instruction` na drugim laptopie | binarka skompilowana na innym procesorze – `make` na każdym osobno |
 | słaby wynik z wieloma wątkami | brak `--bind-to none` |
+
+## Licencja
+
+MIT – szczegóły w pliku [LICENSE](LICENSE).
