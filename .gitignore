@@ -1,0 +1,6 @@
+matrix_vec
+matrix_novec
+matrix_mpi
+*.o
+*.out
+.vscode/
